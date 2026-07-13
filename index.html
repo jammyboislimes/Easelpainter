@@ -1,0 +1,365 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<title>Second Life Easel Painter</title>
+
+<style>
+
+body {
+    background:#222;
+    color:white;
+    font-family:Arial, sans-serif;
+    text-align:center;
+    margin:10px;
+}
+
+h2 {
+    margin:5px;
+}
+
+canvas {
+
+    width:512px;
+    height:512px;
+
+    border:3px solid #777;
+
+    image-rendering:pixelated;
+    image-rendering:crisp-edges;
+
+    cursor:crosshair;
+
+    background:white;
+}
+
+
+.palette {
+
+    margin-top:10px;
+
+}
+
+
+.swatch {
+
+    width:35px;
+    height:35px;
+
+    border:2px solid #555;
+
+    margin:3px;
+
+    display:inline-block;
+
+    cursor:pointer;
+}
+
+
+.swatch:hover {
+
+    border:2px solid white;
+
+}
+
+
+#clear {
+
+    margin-top:10px;
+
+    width:120px;
+    height:35px;
+
+    background:#444;
+
+    color:white;
+
+    border:2px solid #777;
+
+    cursor:pointer;
+
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<h2>Easel Painter</h2>
+
+
+<canvas id="paint" width="32" height="32"></canvas>
+
+
+<div class="palette">
+
+<div class="swatch" style="background:black" data-colour="black"></div>
+
+<div class="swatch" style="background:#555555" data-colour="#555555"></div>
+
+<div class="swatch" style="background:#999999" data-colour="#999999"></div>
+
+<div class="swatch" style="background:white" data-colour="white"></div>
+
+
+<br>
+
+
+<div class="swatch" style="background:red" data-colour="red"></div>
+
+<div class="swatch" style="background:#ff8800" data-colour="#ff8800"></div>
+
+<div class="swatch" style="background:yellow" data-colour="yellow"></div>
+
+<div class="swatch" style="background:#66ff00" data-colour="#66ff00"></div>
+
+
+<br>
+
+
+<div class="swatch" style="background:green" data-colour="green"></div>
+
+<div class="swatch" style="background:#00ffff" data-colour="#00ffff"></div>
+
+<div class="swatch" style="background:blue" data-colour="blue"></div>
+
+<div class="swatch" style="background:#9900ff" data-colour="#9900ff"></div>
+
+
+<br>
+
+
+<div class="swatch" style="background:#ff66cc" data-colour="#ff66cc"></div>
+
+<div class="swatch" style="background:#8b4513" data-colour="#8b4513"></div>
+
+
+</div>
+
+
+<button id="clear">Clear Canvas</button>
+
+
+
+<script>
+
+
+const canvas = document.getElementById("paint");
+
+const ctx = canvas.getContext("2d");
+
+
+ctx.imageSmoothingEnabled = false;
+
+
+const SIZE = 32;
+
+
+// Store pixels
+
+let pixels = new Array(SIZE * SIZE).fill("white");
+
+
+// Current colour
+
+let currentColour = "black";
+
+
+// Drawing state
+
+let drawing = false;
+
+
+
+// Draw canvas
+
+function redraw()
+
+{
+
+    ctx.clearRect(0,0,SIZE,SIZE);
+
+
+    for(let y=0;y<SIZE;y++)
+
+    {
+
+        for(let x=0;x<SIZE;x++)
+
+        {
+
+            ctx.fillStyle = pixels[y*SIZE+x];
+
+            ctx.fillRect(x,y,1,1);
+
+        }
+
+    }
+
+
+
+    // Pixel grid
+
+    ctx.strokeStyle="#cccccc";
+
+    ctx.lineWidth=0.03;
+
+
+    for(let i=0;i<=SIZE;i++)
+
+    {
+
+        ctx.beginPath();
+
+        ctx.moveTo(i,0);
+
+        ctx.lineTo(i,SIZE);
+
+        ctx.stroke();
+
+
+        ctx.beginPath();
+
+        ctx.moveTo(0,i);
+
+        ctx.lineTo(SIZE,i);
+
+        ctx.stroke();
+
+    }
+
+}
+
+
+
+
+// Paint one pixel
+
+function paintPixel(event)
+
+{
+
+    const rect = canvas.getBoundingClientRect();
+
+
+    const x = Math.floor(
+        (event.clientX - rect.left)
+        / rect.width
+        * SIZE
+    );
+
+
+    const y = Math.floor(
+        (event.clientY - rect.top)
+        / rect.height
+        * SIZE
+    );
+
+
+
+    if(x>=0 && x<SIZE && y>=0 && y<SIZE)
+
+    {
+
+        pixels[y*SIZE+x] = currentColour;
+
+        redraw();
+
+    }
+
+}
+
+
+
+
+// Mouse controls
+
+canvas.addEventListener("mousedown", function(event)
+
+{
+
+    drawing = true;
+
+    paintPixel(event);
+
+});
+
+
+
+canvas.addEventListener("mousemove", function(event)
+
+{
+
+    if(drawing)
+
+    {
+
+        paintPixel(event);
+
+    }
+
+});
+
+
+
+window.addEventListener("mouseup", function()
+
+{
+
+    drawing=false;
+
+});
+
+
+
+
+// Colour selection
+
+document.querySelectorAll(".swatch").forEach(function(button)
+
+{
+
+    button.addEventListener("click",function()
+
+    {
+
+        currentColour = this.dataset.colour;
+
+    });
+
+});
+
+
+
+
+// Clear button
+
+document.getElementById("clear").onclick=function()
+
+{
+
+    pixels.fill("white");
+
+    redraw();
+
+};
+
+
+
+// Initial draw
+
+redraw();
+
+
+</script>
+
+
+</body>
+
+</html>
+```
